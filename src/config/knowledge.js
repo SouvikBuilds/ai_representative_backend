@@ -7,7 +7,7 @@ const read = (name) =>
   fs.readFileSync(path.join(__dirname, "..", name), "utf-8");
 
 const knowledge = read("knowledge.md");
-const allAboutMe = read("allAboutMe.md");
+const allAboutMe = read("allaboutme.md");
 
 const allKnowledge = `${knowledge}\n\n---\n\n${allAboutMe}`;
 

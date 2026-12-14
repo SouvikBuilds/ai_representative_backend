@@ -1,34 +1,34 @@
 import Groq from "groq-sdk";
 import config from "./envConfig.js";
 
-const apiKey = config.GROQ_API_KEY;
 const client = new Groq({
-  apiKey: apiKey,
+  apiKey: config.GROQ_API_KEY,
 });
-const ask_llm = async (user_prompt, sys_prompt) => {
+
+/**
+ * @param {string} user_prompt  the visitor's latest message
+ * @param {string} sys_prompt   system prompt
+ * @param {{role: "user"|"assistant", content: string}[]} history  earlier turns (already validated)
+ */
+const ask_llm = async (user_prompt, sys_prompt, history = []) => {
   try {
-    const response = client.chat.completions.create({
+    return await client.chat.completions.create({
       model: "openai/gpt-oss-20b",
       messages: [
-        {
-          role: "system",
-          content: sys_prompt,
-        },
-        {
-          role: "user",
-          content: user_prompt,
-        },
+        { role: "system", content: sys_prompt },
+        ...history,
+        { role: "user", content: user_prompt },
       ],
-      temperature: 0.6,
+      
+      temperature: 0.2,
       stream: false,
       stop: null,
       top_p: 1,
     });
-
-    return await response;
   } catch (error) {
-    console.log("Error while asking llm", error);
-    console.log("Error message: ", error.message);
+    console.log("Error while asking llm:", error.message);
+
+    throw error;
   }
 };
 
